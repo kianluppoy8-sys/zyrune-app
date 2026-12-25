@@ -353,7 +353,7 @@ struct ProfileView: View {
             line(i, a.cover, a.title, a.artist, hoursListened(a.seconds), "square.stack", round: false)
         }
 
-        title("People you may know")
+        title("People you may know who listen to ZYRUNE")
         if social.me == nil {
             note("Connect Discord to find friends on ZYRUNE.")
         } else if let friends {

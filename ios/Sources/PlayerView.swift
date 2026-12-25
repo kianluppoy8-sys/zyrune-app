@@ -303,9 +303,6 @@ struct LyricsView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.06), .init(color: .black, location: 0.88), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
         .overlay(alignment: .topTrailing) { if loaded { tools } }
-        .overlay(alignment: .bottomLeading) {
-            if let l = lyrics, !l.empty { Text(l.isOwn ? "Your own lyrics" : "Lyrics from \(l.source)").font(.text(10)).foregroundStyle(Ink.sub) }
-        }
         .task(id: "\(track.id)|\(round)") {
             loaded = false
             lyrics = await Lyrics.load(track)
