@@ -1,0 +1,57 @@
+# The Xcode project, made by XcodeGen (brew install xcodegen; xcodegen) so it never has to be edited by hand.
+name: ZYRUNE
+options:
+  deploymentTarget:
+    iOS: "16.1"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.5.0"
+    CURRENT_PROJECT_VERSION: "19"
+targets:
+  ZYRUNE:
+    type: application
+    platform: iOS
+    sources:
+      - Sources
+      - Discord
+      - Fonts
+      - Assets.xcassets
+    # this test build has no Discord SDK inside (it can't go in a public repo): "Listening to ZYRUNE" is off on iPhone
+    settings:
+      base:
+        SWIFT_OBJC_BRIDGING_HEADER: Discord/Bridging.h
+        HEADER_SEARCH_PATHS: $(PROJECT_DIR)/Discord
+        # Discord's SDK needs Swift libraries that live in iOS itself (/usr/lib/swift, e.g. libswiftCoreMedia)
+        LD_RUNPATH_SEARCH_PATHS: "$(inherited) /usr/lib/swift @executable_path/Frameworks"
+        PRODUCT_BUNDLE_IDENTIFIER: com.zyrune.app
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        TARGETED_DEVICE_FAMILY: "1,2"   # iPhone and iPad
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: ZYRUNE
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen:
+          UIColorName: Launch
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        # iPads turn with the screen; ZYRUNE takes the whole screen there (no Split View)
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UIRequiresFullScreen: true
+        UIBackgroundModes: [audio]
+        UIAppFonts: [Figtree-Regular.ttf, Figtree-Medium.ttf, Figtree-SemiBold.ttf, Figtree-Bold.ttf]
+        NSLocationWhenInUseUsageDescription: ZYRUNE uses your city to suggest songs people play around you.
+        ITSAppUsesNonExemptEncryption: false
+        # the QR code in ZYRUNE for PC opens zyrune://pair?…, and the PC is reached over Wi-Fi
+        CFBundleURLTypes:
+          - CFBundleURLName: com.zyrune.app
+            CFBundleURLSchemes: [zyrune]
+        NSLocalNetworkUsageDescription: ZYRUNE connects to ZYRUNE on your PC to copy playlists and favorites.
+        NSAppTransportSecurity:
+          NSAllowsLocalNetworking: true
+schemes:
+  ZYRUNE:
+    build:
+      targets:
+        ZYRUNE: all

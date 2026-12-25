@@ -1,0 +1,10 @@
+*.xcodeproj/
+Info.plist
+build/
+sim/
+Payload/
+*.ipa
+*.log
+shot-*.png
+check
+!Frameworks/**/Info.plist

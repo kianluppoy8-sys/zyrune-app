@@ -1,0 +1,49 @@
+name: iPhone test build
+
+# Builds ZYRUNE.ipa on one of GitHub's Macs and attaches it to the "iPhone test build" pre-release.
+# The .ipa isn't signed: Sideloadly or AltStore signs it with your own Apple ID as it installs.
+on:
+  push:
+    branches: [ios-build]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipa:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make the Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen
+      - name: Build for iPhone
+        run: |
+          set -o pipefail
+          xcodebuild -project ZYRUNE.xcodeproj -scheme ZYRUNE -configuration Release \
+            -destination "generic/platform=iOS" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build 2>&1 | tee build.log | grep -E "error:|BUILD" || { grep -B2 -A6 "error:" build.log | head -200; exit 1; }
+      - name: Pack the .ipa
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/ZYRUNE.app Payload/
+          zip -qry ZYRUNE.ipa Payload
+          shasum -a 256 ZYRUNE.ipa
+      - name: Attach it to the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete ios-test --yes --cleanup-tag --repo "$GITHUB_REPOSITORY" || true
+          gh release create ios-test ZYRUNE.ipa --prerelease --target "$GITHUB_SHA" --title "iPhone test build" \
+            --notes "A test build of ZYRUNE for iPhone. Install it with Sideloadly or AltStore. Discord status is off in this build." --repo "$GITHUB_REPOSITORY"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: build-log
+          path: ios/build.log
